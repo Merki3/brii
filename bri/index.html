@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080D24" />
+    <meta name="description" content="A Little Universe for Bri — an interactive goodnight experience." />
+    <title>A Little Universe for Bri</title>
+
+    <!-- Glowing Star Favicon (inline SVG + optional PNG fallback) -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23F8F5FF'/%3E%3Cstop offset='45%25' stop-color='%23B9A5E8' stop-opacity='0.85'/%3E%3Cstop offset='100%25' stop-color='%23080D24' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23080D24'/%3E%3Ccircle cx='32' cy='32' r='26' fill='url(%23g)'/%3E%3Cpath d='M32 8 L36.2 27.8 L56 32 L36.2 36.2 L32 56 L27.8 36.2 L8 32 L27.8 27.8 Z' fill='%23F8F5FF'/%3E%3C/svg%3E" />
+    <link rel="alternate icon" type="image/png" href="assets/favicon.png" />
+
+    <!-- Typography: Elegant Serif, Clean Sans-Serif, Delicate Cursive -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="locked-scroll">
+    <!-- Persistent Cosmic Background Canvas -->
+    <canvas id="cosmos-canvas" aria-hidden="true"></canvas>
+
+    <!-- Soft Ambient Nebula & Vignette Layers -->
+    <div class="nebula-layer" aria-hidden="true">
+        <span class="nebula nebula-1"></span>
+        <span class="nebula nebula-2"></span>
+        <span class="nebula nebula-3"></span>
+    </div>
+    <div class="night-veil" id="night-veil" aria-hidden="true"></div>
+
+    <!-- Single Persistent Background Audio Element -->
+    <audio id="bg-music" preload="auto" loop playsinline>
+        <source src="assets/your_universe.mp3" type="audio/mpeg" />
+        <source src="your_universe.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- Graceful Autoplay-Blocked Overlay -->
+    <div id="autoplay-overlay" class="autoplay-overlay hidden" role="dialog" aria-modal="true"
+        aria-labelledby="autoplay-title">
+        <div class="autoplay-card glass-card">
+            <div class="autoplay-orb" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+                    <path d="M32 6 L36 28 L58 32 L36 36 L32 58 L28 36 L6 32 L28 28 Z" fill="#F8F5FF" />
+                </svg>
+            </div>
+            <p id="autoplay-title" class="autoplay-lead">
+                Before you enter, there's a little something playing just for you. ✨
+            </p>
+            <p class="autoplay-sub">Tap anywhere to experience your universe.</p>
+            <span class="autoplay-pulse-hint" aria-hidden="true">Tap anywhere</span>
+        </div>
+    </div>
+
+    <!-- Discreet Floating Music Indicator & Controls -->
+    <aside id="music-player" class="music-player" aria-label="Background music controls">
+        <div class="music-status">
+            <div class="equalizer" id="equalizer" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="music-meta">
+                <span class="music-title">Your Universe</span>
+                <span class="music-state" id="music-state-text">Ready</span>
+            </div>
+        </div>
+        <div class="music-actions">
+            <button type="button" id="btn-play-pause" class="music-btn" aria-label="Play music" title="Play / Pause">
+                <svg id="icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z" />
+                </svg>
+                <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"
+                    aria-hidden="true">
+                    <rect x="6" y="5" width="4" height="14" rx="1.2" />
+                    <rect x="14" y="5" width="4" height="14" rx="1.2" />
+                </svg>
+            </button>
+            <button type="button" id="btn-mute" class="music-btn" aria-label="Mute music" title="Mute / Unmute">
+                <svg id="icon-vol-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <svg id="icon-vol-off" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+                    <line x1="23" y1="9" x2="17" y2="15" />
+                    <line x1="17" y1="9" x2="23" y2="15" />
+                </svg>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Subtle Side Chapter Navigation (Desktop/Tablet) -->
+    <nav id="chapter-nav" class="chapter-nav hidden" aria-label="Universe chapters">
+        <a href="#hero" data-section="hero" aria-label="Goodnight, Bri"><span class="dot"></span><span
+                class="nav-label">Goodnight</span></a>
+        <a href="#inspiration" data-section="inspiration" aria-label="You Are My Universe"><span
+                class="dot"></span><span class="nav-label">Universe</span></a>
+        <a href="#wishes" data-section="wishes" aria-label="A Few Wishes for You"><span class="dot"></span><span
+                class="nav-label">Wishes</span></a>
+        <a href="#make-a-wish" data-section="make-a-wish" aria-label="Make a Wish"><span class="dot"></span><span
+                class="nav-label">Star</span></a>
+        <a href="#reminder" data-section="reminder" aria-label="Just a Little Reminder"><span class="dot"></span><span
+                class="nav-label">Reminder</span></a>
+        <a href="#constellation" data-section="constellation" aria-label="Bri's Constellation"><span
+                class="dot"></span><span class="nav-label">Bri</span></a>
+        <a href="#finale" data-section="finale" aria-label="Sweet Dreams"><span class="dot"></span><span
+                class="nav-label">Sleep</span></a>
+    </nav>
+
+    <!-- 1. OPENING EXPERIENCE — A UNIVERSE FOR HER -->
+    <header id="opening-screen" class="opening-screen" aria-label="Opening Screen">
+        <div class="opening-moon" aria-hidden="true">
+            <div class="moon-halo"></div>
+            <div class="moon-sphere"></div>
+        </div>
+
+        <div class="opening-content">
+            <p class="opening-kicker fade-seq" style="--delay: 0.25s">A quiet corner of the night sky</p>
+            <h1 class="opening-title fade-seq" style="--delay: 0.65s">
+                Hey, <span class="name-glow">Bri</span>. ✨
+            </h1>
+            <p class="opening-lead fade-seq" style="--delay: 1.25s">
+                I made a little universe for you.
+            </p>
+            <p class="opening-sub fade-seq" style="--delay: 1.85s">
+                Because sometimes, someone makes the whole universe feel a little more beautiful.
+            </p>
+            <div class="opening-cta-wrap fade-seq" style="--delay: 2.45s">
+                <button type="button" id="enter-universe-btn" class="cosmic-btn">
+                    <span class="btn-glow" aria-hidden="true"></span>
+                    <span class="btn-text">Enter Your Universe ✨</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTINUOUS STORY EXPERIENCE -->
+    <main id="universe-main" class="universe-main is-hidden" aria-hidden="true">
+
+        <!-- 2. MAIN HERO — GOODNIGHT, BRI -->
+        <section id="hero" class="section hero-section" aria-labelledby="hero-heading">
+            <div class="container narrow">
+                <span class="section-eyebrow reveal">Chapter I · Tonight</span>
+                <h2 id="hero-heading" class="display-heading reveal" style="--r-delay: 0.1s">
+                    Goodnight, <span class="cursive-accent">Bri.</span> <span class="moon-emoji"
+                        aria-hidden="true">🌙</span>
+                </h2>
+
+                <div class="story-stack">
+                    <p class="story-lead reveal" style="--r-delay: 0.25s">
+                        If I could give you one thing tonight, it would be the ability to see yourself through the eyes
+                        of the universe — just how wonderful and special you are.
+                    </p>
+                    <p class="story-body reveal" style="--r-delay: 0.45s">
+                        I hope whatever happened today, whether it was good or difficult, you can leave it behind for a
+                        while.
+                    </p>
+                    <p class="story-body reveal" style="--r-delay: 0.65s">
+                        Take a deep breath, relax, and let the night remind you that tomorrow is another chance for
+                        beautiful things.
+                    </p>
+                    <p class="story-closing reveal" style="--r-delay: 0.85s">
+                        Tonight, this little universe is yours.
+                    </p>
+                </div>
+
+                <a href="#inspiration" class="scroll-cue reveal" style="--r-delay: 1.1s"
+                    aria-label="Scroll to next section">
+                    <span>Drift gently downward</span>
+                    <span class="scroll-line" aria-hidden="true"></span>
+                </a>
+            </div>
+        </section>
+
+        <!-- 3. THE SONG'S INSPIRATION — YOU ARE MY UNIVERSE -->
+        <section id="inspiration" class="section inspiration-section" aria-labelledby="inspiration-heading">
+            <div class="container inspiration-grid">
+                <!-- Glowing Planet & Orbiting Stars Visual -->
+                <div class="planet-stage reveal" aria-hidden="true">
+                    <div class="planet-orbit orbit-outer">
+                        <span class="orbit-star s1"></span>
+                        <span class="orbit-star s2"></span>
+                    </div>
+                    <div class="planet-orbit orbit-inner">
+                        <span class="orbit-star s3"></span>
+                    </div>
+                    <div class="planet-ring"></div>
+                    <div class="planet-body">
+                        <div class="planet-atmosphere"></div>
+                        <div class="planet-surface"></div>
+                    </div>
+                    <div class="planet-aura"></div>
+                </div>
+
+                <div class="inspiration-copy">
+                    <span class="section-eyebrow reveal">Chapter II · Your Universe</span>
+                    <h2 id="inspiration-heading" class="section-heading reveal" style="--r-delay: 0.1s">
+                        If the universe could be a feeling...
+                    </h2>
+
+                    <div class="poetic-lines">
+                        <p class="reveal" style="--r-delay: 0.22s">
+                            Maybe it would feel like finding someone who makes ordinary moments special.
+                        </p>
+                        <p class="reveal" style="--r-delay: 0.36s">
+                            Someone whose presence brings a little light even on the quietest days.
+                        </p>
+                        <p class="reveal" style="--r-delay: 0.5s">
+                            Someone who makes you appreciate the little things and reminds you that there's still so
+                            much beauty in this world.
+                        </p>
+                    </div>
+
+                    <blockquote class="highlight-card glass-card reveal" style="--r-delay: 0.68s">
+                        <p>
+                            And if I could dedicate a universe to someone, I'd make sure yours was filled with
+                            happiness, peace, and endless reasons to smile.
+                        </p>
+                    </blockquote>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. INTERACTIVE FEATURE — A GALAXY OF WISHES -->
+        <section id="wishes" class="section wishes-section" aria-labelledby="wishes-heading">
+            <div class="container">
+                <div class="section-header center">
+                    <span class="section-eyebrow reveal">Chapter III · Stargazing</span>
+                    <h2 id="wishes-heading" class="section-heading reveal" style="--r-delay: 0.1s">
+                        A Few Wishes for You ✨
+                    </h2>
+                    <p class="section-hint reveal" style="--r-delay: 0.2s">
+                        Tap or hover over each starlight card to hold a wish close.
+                    </p>
+                </div>
+
+                <div class="wishes-grid">
+                    <article class="wish-card glass-card reveal" style="--r-delay: 0.15s; --float-delay: 0s"
+                        tabindex="0" role="button" aria-pressed="false">
+                        <div class="wish-card-shine" aria-hidden="true"></div>
+                        <div class="wish-meta">
+                            <span class="wish-num">01</span>
+                            <span class="wish-icon" aria-hidden="true">🌙</span>
+                        </div>
+                        <h3 class="wish-title">A Peaceful Night</h3>
+                        <p class="wish-text">
+                            May tonight give you the rest you deserve. May all the noise in your head become quiet, and
+                            may you sleep with a peaceful heart.
+                        </p>
+                        <span class="wish-tag">Held in starlight</span>
+                    </article>
+
+                    <article class="wish-card glass-card reveal" style="--r-delay: 0.3s; --float-delay: 1.4s"
+                        tabindex="0" role="button" aria-pressed="false">
+                        <div class="wish-card-shine" aria-hidden="true"></div>
+                        <div class="wish-meta">
+                            <span class="wish-num">02</span>
+                            <span class="wish-icon" aria-hidden="true">⭐</span>
+                        </div>
+                        <h3 class="wish-title">Beautiful Dreams</h3>
+                        <p class="wish-text">
+                            I hope your dreams are filled with beautiful places, happy moments, and everything that
+                            makes you smile.
+                        </p>
+                        <span class="wish-tag">Drift softly</span>
+                    </article>
+
+                    <article class="wish-card glass-card reveal" style="--r-delay: 0.45s; --float-delay: 2.8s"
+                        tabindex="0" role="button" aria-pressed="false">
+                        <div class="wish-card-shine" aria-hidden="true"></div>
+                        <div class="wish-meta">
+                            <span class="wish-num">03</span>
+                            <span class="wish-icon" aria-hidden="true">🌌</span>
+                        </div>
+                        <h3 class="wish-title">A Brighter Tomorrow</h3>
+                        <p class="wish-text">
+                            Whatever tomorrow brings, I hope it surprises you with something wonderful. You deserve good
+                            things, Bri.
+                        </p>
+                        <span class="wish-tag">Waiting for you</span>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. INTERACTIVE FEATURE — MAKE A WISH -->
+        <section id="make-a-wish" class="section wish-star-section" aria-labelledby="make-wish-heading">
+            <div class="container narrow center">
+                <span class="section-eyebrow reveal">Chapter IV · Shooting Star</span>
+                <h2 id="make-wish-heading" class="section-heading reveal" style="--r-delay: 0.1s">
+                    Before you sleep, make a wish.
+                </h2>
+                <p class="section-sub reveal" style="--r-delay: 0.2s">
+                    Close your eyes for a moment, think of something you'd love to happen, and tap the star.
+                </p>
+
+                <div class="wish-galaxy-stage reveal" style="--r-delay: 0.3s">
+                    <div class="wish-galaxy-rings" aria-hidden="true">
+                        <span class="ring r1"></span>
+                        <span class="ring r2"></span>
+                        <span class="ring r3"></span>
+                    </div>
+
+                    <button type="button" id="wishing-star-btn" class="wishing-star-btn"
+                        aria-label="Tap the star to make a wish">
+                        <span class="star-corona" aria-hidden="true"></span>
+                        <svg class="star-svg" viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+                            <defs>
+                                <radialGradient id="wishStarGrad" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#FFFFFF" />
+                                    <stop offset="45%" stop-color="#F8F5FF" />
+                                    <stop offset="78%" stop-color="#E9B8D0" />
+                                    <stop offset="100%" stop-color="#B9A5E8" />
+                                </radialGradient>
+                            </defs>
+                            <path d="M60 6 L68.5 51.5 L114 60 L68.5 68.5 L60 114 L51.5 68.5 L6 60 L51.5 51.5 Z"
+                                fill="url(#wishStarGrad)" />
+                            <path d="M60 28 L64.5 55.5 L92 60 L64.5 64.5 L60 92 L55.5 64.5 L28 60 L55.5 55.5 Z"
+                                fill="#FFFFFF" opacity="0.9" />
+                        </svg>
+                    </button>
+                    <span class="tap-caption" id="wish-tap-caption">Tap the star</span>
+                </div>
+
+                <div class="wish-result-box glass-card" id="wish-result-box" aria-live="polite">
+                    <p class="wish-result-message" id="wish-result-message">
+                        Your wish is waiting among the stars...
+                    </p>
+                    <span class="wish-counter" id="wish-counter">Tap again anytime for another note</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. A LITTLE REMINDER — YOU ARE ENOUGH -->
+        <section id="reminder" class="section reminder-section" aria-labelledby="reminder-heading">
+            <div class="container narrow center">
+                <div class="crescent-stage reveal" aria-hidden="true">
+                    <div class="crescent-glow"></div>
+                    <svg class="crescent-svg" viewBox="0 0 140 140" width="112" height="112">
+                        <defs>
+                            <linearGradient id="moonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#F8F5FF" />
+                                <stop offset="60%" stop-color="#E9B8D0" />
+                                <stop offset="100%" stop-color="#B9A5E8" />
+                            </linearGradient>
+                            <filter id="moonSoftGlow" x="-40%" y="-40%" width="180%" height="180%">
+                                <feGaussianBlur stdDeviation="5" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        <path d="M88 22 A48 48 0 1 0 116 96 A38 38 0 1 1 88 22 Z" fill="url(#moonGrad)"
+                            filter="url(#moonSoftGlow)" />
+                    </svg>
+                </div>
+
+                <span class="section-eyebrow reveal">Chapter V · Gentle Truths</span>
+                <h2 id="reminder-heading" class="section-heading reveal" style="--r-delay: 0.1s">
+                    Just a Little Reminder
+                </h2>
+
+                <div class="reminder-panel glass-card reveal" style="--r-delay: 0.22s">
+                    <p class="reminder-line">You don't have to have everything figured out.</p>
+                    <p class="reminder-line">You don't have to be okay every single day.</p>
+                    <p class="reminder-line">You don't have to be perfect to be appreciated.</p>
+                    <div class="reminder-divider" aria-hidden="true"><span>✦</span></div>
+                    <p class="reminder-heart">
+                        Whatever kind of day you had, I hope you remember that you matter, you are appreciated, and you
+                        deserve all the happiness this world can offer.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. SPECIAL FEATURE — BRI'S CONSTELLATION -->
+        <section id="constellation" class="section constellation-section" aria-labelledby="constellation-heading">
+            <div class="container center">
+                <span class="section-eyebrow reveal">Chapter VI · Written in the Sky</span>
+                <h2 id="constellation-heading" class="section-heading reveal" style="--r-delay: 0.1s">
+                    Bri's Constellation
+                </h2>
+                <p class="section-sub reveal" style="--r-delay: 0.2s">
+                    Among billions of stars, here's one little constellation made just for you.
+                </p>
+
+                <div id="constellation-card" class="constellation-stage glass-card reveal" style="--r-delay: 0.3s"
+                    role="button" tabindex="0" aria-label="Illuminate Bri's constellation">
+                    <svg id="bri-constellation-svg" class="constellation-svg" viewBox="0 0 760 320" role="img"
+                        aria-label="Constellation spelling the name BRI">
+                        <defs>
+                            <filter id="starGlow" x="-60%" y="-60%" width="220%" height="220%">
+                                <feGaussianBlur stdDeviation="4" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                            <linearGradient id="constellationLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#B9A5E8" />
+                                <stop offset="50%" stop-color="#F8F5FF" />
+                                <stop offset="100%" stop-color="#E9B8D0" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Faint Ambient Background Stars inside Sky Frame -->
+                        <g id="constellation-bg-stars" opacity="0.45"></g>
+                        <!-- Connected Constellation Lines (populated by JS) -->
+                        <g id="constellation-lines" fill="none" stroke="url(#constellationLineGrad)" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round"></g>
+                        <!-- Primary Constellation Stars (populated by JS) -->
+                        <g id="constellation-stars" filter="url(#starGlow)"></g>
+                    </svg>
+
+                    <div class="constellation-reveal-name" id="constellation-name" aria-hidden="true">
+                        Bri
+                    </div>
+
+                    <div class="constellation-footer">
+                        <button type="button" id="illuminate-btn" class="subtle-pill-btn">
+                            <span id="illuminate-btn-text">Tap the sky to illuminate her stars ✨</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. FINAL GOODNIGHT EXPERIENCE -->
+        <section id="finale" class="section finale-section" aria-labelledby="finale-heading">
+            <div class="distant-moon" aria-hidden="true">
+                <div class="distant-moon-glow"></div>
+                <div class="distant-moon-disc"></div>
+            </div>
+
+            <div class="container narrow center finale-content">
+                <span class="section-eyebrow reveal">Goodnight</span>
+
+                <div class="finale-sequence">
+                    <p class="finale-line reveal" style="--r-delay: 0.15s">
+                        And as another day comes to an end...
+                    </p>
+                    <p class="finale-line reveal" style="--r-delay: 0.45s">
+                        I hope you know that somewhere in this big, beautiful universe, someone is wishing you the
+                        sweetest dreams -- sino kaya?.
+                    </p>
+                    <h2 id="finale-heading" class="finale-main reveal" style="--r-delay: 0.8s">
+                        Goodnight, ading. Sleep peacefully. 🌙
+                    </h2>
+                    <p class="finale-whisper reveal" style="--r-delay: 1.15s">
+                        Keep shining, tangsit. ✨
+                    </p>
+                </div>
+
+                <div class="finale-actions reveal" style="--r-delay: 1.45s">
+                    <button type="button" id="revisit-btn" class="cosmic-btn cosmic-btn-soft">
+                        <span class="btn-glow" aria-hidden="true"></span>
+                        <span class="btn-text">Visit Your Universe Again</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
